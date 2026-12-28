@@ -8,6 +8,7 @@
 #include <array>
 #include <atomic>
 #include <string>
+#include <vector>
 
 struct NativeVocalParams {
     std::atomic<bool> fxEnabled{ true };
@@ -104,7 +105,7 @@ public:
     void shutdown();
 
     void handleJsonCommand(const std::string& jsonText, std::string& replyJson);
-    std::string buildDevicesJson() const;
+    std::string buildDevicesJson();
     std::string buildTelemetryJson() const;
 
     // juce::AudioIODeviceCallback
@@ -210,11 +211,11 @@ private:
     float deGain_ = 1.0f;
     float compEnv_ = 0.0f;
 
-    // Power-of-2 delay buffer supports up to ~2.7s @ 96kHz / ~5.4s @ 48kHz with zero heap allocs
+    // Power-of-2 delay buffer supports up to ~2.7s @ 96kHz / ~5.4s @ 48kHz with zero audio-thread allocs
     static constexpr int kFxDelaySize = 262144;
     static constexpr int kFxDelayMask = kFxDelaySize - 1;
-    std::array<float, kFxDelaySize> delayL_{};
-    std::array<float, kFxDelaySize> delayR_{};
+    std::vector<float> delayL_;
+    std::vector<float> delayR_;
     float delayLpL_ = 0.0f;
     float delayLpR_ = 0.0f;
     int delayWriteIdx_ = 0;

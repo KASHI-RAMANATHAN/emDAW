@@ -31,6 +31,8 @@ inline float median3(float a, float b, float c) {
 } // namespace
 
 NativeAudioEngine::NativeAudioEngine() {
+    delayL_.assign(kFxDelaySize, 0.0f);
+    delayR_.assign(kFxDelaySize, 0.0f);
     for (int i = 0; i < kHannSize; ++i) {
         hannLut_[static_cast<size_t>(i)] =
             0.5f * (1.0f - std::cos((juce::MathConstants<float>::twoPi * static_cast<float>(i)) / kHannSize));
@@ -98,8 +100,8 @@ void NativeAudioEngine::audioDeviceAboutToStart(juce::AudioIODevice* device) {
     yinBuf_.fill(1.0f);
     pitchDelayBuf_.fill(0.0f);
     combBuf_.fill(0.0f);
-    delayL_.fill(0.0f);
-    delayR_.fill(0.0f);
+    std::fill(delayL_.begin(), delayL_.end(), 0.0f);
+    std::fill(delayR_.begin(), delayR_.end(), 0.0f);
     delayLpL_ = 0.0f;
     delayLpR_ = 0.0f;
     delayWriteIdx_ = 0;
@@ -674,7 +676,7 @@ void NativeAudioEngine::stopWavRecording() {
     threadedWriter_.reset();
 }
 
-std::string NativeAudioEngine::buildDevicesJson() const {
+std::string NativeAudioEngine::buildDevicesJson() {
     auto* obj = new juce::DynamicObject();
     obj->setProperty("type", "devices");
     obj->setProperty("currentDeviceType", deviceManager_.getCurrentAudioDeviceType());

@@ -5,6 +5,7 @@
 #include <chrono>
 #include <csignal>
 #include <iostream>
+#include <memory>
 #include <thread>
 
 namespace {
@@ -16,15 +17,17 @@ int main() {
     std::signal(SIGINT, handleSignal);
     std::signal(SIGTERM, handleSignal);
 
+    std::cout << "Starting CadenceEngine..." << std::endl;
+
     juce::ScopedJuceInitialiser_GUI juceInit;
 
-    NativeAudioEngine engine;
-    engine.initialise("Windows Audio (Exclusive Mode)");
+    auto engine = std::make_unique<NativeAudioEngine>();
+    engine->initialise("Windows Audio (Exclusive Mode)");
 
     LocalWsServer server(9420);
     const bool started = server.start([&](const std::string& msg) {
         std::string reply;
-        engine.handleJsonCommand(msg, reply);
+        engine->handleJsonCommand(msg, reply);
         if (!reply.empty()) {
             server.sendText(reply);
         }
@@ -41,11 +44,11 @@ int main() {
     while (!gQuit.load()) {
         std::this_thread::sleep_for(std::chrono::milliseconds(50)); // 20 Hz live telemetry
         if (server.hasClient()) {
-            server.sendText(engine.buildTelemetryJson());
+            server.sendText(engine->buildTelemetryJson());
         }
     }
 
     server.stop();
-    engine.shutdown();
+    engine->shutdown();
     return 0;
 }

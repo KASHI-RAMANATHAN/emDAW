@@ -16,7 +16,7 @@ Set-Location $rootDir
 
 if (-not (Test-Path (Join-Path $rootDir "node_modules"))) {
   Write-Host "First-time setup: installing npm dependencies..." -ForegroundColor Yellow
-  npm install
+  npm install --legacy-peer-deps
   if ($LASTEXITCODE -ne 0) { throw "npm install failed." }
 }
 
