@@ -1,0 +1,6 @@
+{
+  "name": "Cadence Studio",
+  "description": "A lightweight local vocal recording and production DAW with real-time pitch correction, formant preservation, live monitoring, multitrack timeline, mixer, and WAV export.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": []
+}
